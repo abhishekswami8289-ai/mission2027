@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1422">
+  <meta name="description" content="MISSION 2027 — NDA 1 & MHT CET preparation manager">
+  <title>MISSION 2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="brand">MISSION <span>2027</span></h1>
+      <p class="tagline">Discipline. Consistency. Selection.</p>
+    </div>
+    <div class="today" id="todayLabel"></div>
+  </header>
+
+  <main id="view" class="view" aria-live="polite"></main>
+
+  <nav class="bottomnav" id="bottomnav">
+    <button data-route="home" class="active"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></button>
+    <button data-route="planner"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4"/></svg><span>Planner</span></button>
+    <button data-route="nda"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4 1 6.5L12 16l-5.5 3.5 1-6.5L3 9l6-1z"/></svg><span>NDA</span></button>
+    <button data-route="cet"><svg viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8zM6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg><span>CET</span></button>
+    <button data-route="revision"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg><span>Revision</span></button>
+    <button data-route="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

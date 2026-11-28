@@ -1,0 +1,14 @@
+{
+  "name": "MISSION 2027",
+  "short_name": "Mission 2027",
+  "description": "Discipline. Consistency. Selection. — NDA 1 & MHT CET 2027 preparation manager",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1422",
+  "theme_color": "#0B1422",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
