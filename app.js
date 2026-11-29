@@ -181,8 +181,6 @@ const views = {
       ${items.map(([r, ic, n]) => `<button class="menu-item" data-go="${r}"><span class="ic">${ic}</span>${n}</button>`).join('')}
     </div>`;
   },
-  habits: () => comingSoon('✅', 'Consistency Tracker', 5, true),
-  analytics: () => comingSoon('📊', 'Analytics', 5, true),
   settings: () => comingSoon('⚙️', 'Settings & Backup', 7, true),
 
   async editExam(key) {

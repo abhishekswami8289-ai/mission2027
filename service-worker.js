@@ -1,6 +1,6 @@
 /* MISSION 2027 service worker — change VERSION whenever you update any file */
-const VERSION = 'm2027-v4';
-const FILES = ['./', './index.html', './style.css', './db.js', './app.js', './planner.js', './revision.js', './lectures.js', './syllabus.js', './formulas.js', './manifest.json', './icons/icon.svg'];
+const VERSION = 'm2027-v5';
+const FILES = ['./', './index.html', './style.css', './db.js', './app.js', './planner.js', './revision.js', './lectures.js', './syllabus.js', './formulas.js', './habits.js', './analytics.js', './manifest.json', './icons/icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
