@@ -177,3 +177,39 @@ input[type=date]{color-scheme:dark}
 .inline{display:flex;gap:8px;align-items:center;margin-top:10px}
 .inline input{flex:1}
 .ontrack{color:var(--accent)} .offtrack{color:var(--danger)}
+
+/* ===== Stage 4: syllabus, formulas, exam hubs ===== */
+textarea{width:100%;background:var(--bg2);color:var(--text);border:1px solid #2a3f5c;border-radius:10px;padding:10px;font-size:15px;font-family:inherit;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.st-not_started{background:#26384f;color:var(--muted)}
+.st-learning{background:rgba(68,185,232,.18);color:var(--accent2)}
+.st-completed{background:rgba(39,213,189,.18);color:var(--accent)}
+.st-needs_revision{background:rgba(255,200,87,.18);color:var(--warn)}
+.chips .chip.on{background:var(--accent);color:#06201c;border-color:var(--accent)}
+.subj-row.tap{cursor:pointer;padding:6px 0}
+.mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}
+.mini-stats div{background:var(--bg2);border-radius:10px;padding:6px 2px;font-size:10px;color:var(--muted)}
+.mini-stats b{display:block;font-size:16px;color:var(--text)}
+.filters{display:flex;gap:8px;margin-bottom:8px}
+.filters select{flex:1}
+.fx{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:20px;color:var(--text);line-height:1.9;
+  background:var(--bg2);border-radius:10px;padding:10px 12px;margin-top:8px;overflow-x:auto;word-wrap:break-word}
+.fx sup,.fx sub{font-size:.68em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.2}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.frac>span{font-size:.85em;padding:0 3px}
+.formula{background:var(--card);border:1px solid #23364f;border-radius:14px;padding:12px;margin-bottom:10px}
+.formula summary{list-style:none;cursor:pointer}
+.formula summary::-webkit-details-marker{display:none}
+.f-head{display:flex;gap:8px;align-items:flex-start}
+.star{background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.star.on{color:var(--warn)}
+.f-more{margin-top:10px;font-size:14px;line-height:1.6}
+.f-more h4{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:10px}
+.f-more p{white-space:pre-wrap}
+.symbar{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.symbar button{background:var(--bg2);border:1px solid #2a3f5c;color:var(--text);border-radius:8px;min-width:36px;height:34px;font-size:16px;cursor:pointer}
+.flash{min-height:260px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;user-select:none}
+.flash .fx{font-size:24px;background:none}
+.hub-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}

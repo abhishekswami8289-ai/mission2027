@@ -171,8 +171,6 @@ const views = {
       </div>`;
   },
 
-  nda: () => comingSoon('⭐', 'NDA Section', 4),
-  cet: () => comingSoon('🎓', 'MHT CET Section', 4),
 
   more() {
     const items = [
@@ -183,8 +181,6 @@ const views = {
       ${items.map(([r, ic, n]) => `<button class="menu-item" data-go="${r}"><span class="ic">${ic}</span>${n}</button>`).join('')}
     </div>`;
   },
-  syllabus: () => comingSoon('📚', 'Syllabus Tracker', 4, true),
-  formulas: () => comingSoon('∑', 'Formula Vault', 4, true),
   habits: () => comingSoon('✅', 'Consistency Tracker', 5, true),
   analytics: () => comingSoon('📊', 'Analytics', 5, true),
   settings: () => comingSoon('⚙️', 'Settings & Backup', 7, true),
@@ -289,7 +285,8 @@ const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00+05:30') - new 
 // ---------- Router ----------
 const NAV_PARENT = { lectures: 'more', syllabus: 'more', formulas: 'more', habits: 'more', analytics: 'more', settings: 'more',
   editExam: 'home', taskForm: 'planner', weekReport: 'planner',
-  revTopic: 'revision', revForm: 'revision', lecForm: 'more' };
+  revTopic: 'revision', revForm: 'revision', lecForm: 'more',
+  sylAdd: 'more', formulaForm: 'more', formulaCards: 'more' };
 // Modules register a function here that attaches their buttons after the screen is drawn
 const binders = {};
 let current = 'home', currentArg = null, timer = null;
@@ -314,7 +311,7 @@ async function go(route, arg = null, opts = {}) {
   if (route === 'editExam') bindExamForm(arg);
   if (binders[route]) { try { binders[route](arg); } catch (e) { console.error(e); toast('Screen error: ' + e.message, true); } }
   clearInterval(timer);
-  if (route === 'home') timer = setInterval(refreshCountdowns, 30000);
+  if (['home', 'nda', 'cet'].includes(route)) timer = setInterval(refreshCountdowns, 30000);
 }
 
 async function refreshCountdowns() {
@@ -353,7 +350,7 @@ document.getElementById('view').addEventListener('click', e => {
   const ed = e.target.closest('[data-edit-exam]');
   if (ed) { e.preventDefault(); go('editExam', ed.dataset.editExam); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && current === 'home') go('home'); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ['home', 'nda', 'cet'].includes(current)) rerender(); });
 
 // ---------- Start ----------
 // Waits until every script (planner.js etc.) has loaded, then opens storage and shows Home
