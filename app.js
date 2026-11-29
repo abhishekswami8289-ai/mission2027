@@ -130,6 +130,7 @@ const views = {
     const weekTotal = s.week.reduce((a, w) => a + w.min, 0);
 
     return `
+      ${await backupBanner()}
       ${countdownCard('nda', exams.nda)}
       ${countdownCard('cet', exams.cet)}
 
@@ -181,7 +182,6 @@ const views = {
       ${items.map(([r, ic, n]) => `<button class="menu-item" data-go="${r}"><span class="ic">${ic}</span>${n}</button>`).join('')}
     </div>`;
   },
-  settings: () => comingSoon('⚙️', 'Settings & Backup', 7, true),
 
   async editExam(key) {
     const ex = (await getExams())[key];
@@ -354,12 +354,23 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ['
 // Waits until every script (planner.js etc.) has loaded, then opens storage and shows Home
 window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('todayLabel').textContent = prettyDate();
+  // Ask Chrome to keep this app's data permanently (protects it from automatic clean-up)
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   DB.open().then(() => go('home')).catch(err => {
     document.getElementById('view').innerHTML =
       `<div class="card"><h3>Storage unavailable</h3><p class="small">${esc(err.message)} Try Chrome, and don't use Incognito.</p></div>`;
   });
 });
 
+// Offline / online notice
+window.addEventListener('offline', () => toast('You are offline. Everything still works and saves on your phone.'));
+window.addEventListener('online', () => toast('Back online'));
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(console.warn));
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) toast('App updated to the latest version ✨');
+    hadController = true;
+  });
 }

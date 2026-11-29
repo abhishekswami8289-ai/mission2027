@@ -244,3 +244,11 @@ textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 .kpi b{display:block;font-size:22px}.kpi span{font-size:11px;color:var(--muted)}
 .cmp{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;font-size:13px;align-items:center}
 .cmp .h{font-size:11px;color:var(--muted);text-transform:uppercase}
+
+/* ===== Stage 6–7: settings & backup ===== */
+.banner{display:flex;gap:10px;align-items:center;border-color:rgba(255,200,87,.45);background:linear-gradient(135deg,#2b2a22,#1B2A3D)}
+.banner p{flex:1;font-size:13px}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #23364f;font-size:14px}
+.set-row:last-child{border-bottom:0}
+.future li{font-size:13px;color:var(--muted);padding:5px 0;list-style:none}
+.future li::before{content:"🔒 "}
