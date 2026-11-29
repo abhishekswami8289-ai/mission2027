@@ -1,5 +1,5 @@
 /* MISSION 2027 service worker — change VERSION whenever you update any file */
-const VERSION = 'm2027-v6';
+const VERSION = 'm2027-v7';
 const FILES = ['./', './index.html', './style.css', './db.js', './app.js', './planner.js', './revision.js', './lectures.js',
   './syllabus.js', './formulas.js', './habits.js', './analytics.js', './settings.js', './manifest.json', './icons/icon.svg'];
 

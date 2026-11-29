@@ -2,7 +2,7 @@
    Backup file format (JSON):
    { app:'MISSION 2027', format:1, exportedAt:<ISO time>, data:{ settings:[...], tasks:[...], ... } } */
 
-const APP_VERSION = '1.0 (Stage 7)';
+const APP_VERSION = '1.0 (Stage 8)';
 const BACKUP_FORMAT = 1;
 const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
 const FUTURE_FEATURES = ['AI Personal Tutor', 'AI Mistake Detector', 'CET Mock Test Simulator', 'NDA Mock Test Simulator',

@@ -37,7 +37,10 @@ async function getExams() {
     cet: await DB.getSetting('exam_cet', DEFAULT_EXAMS.cet)
   };
 }
-function examTime(exam) { return new Date(exam.date + ':00+05:30').getTime(); }
+function examTime(exam) {
+  const t = new Date(String(exam.date || '').slice(0, 16) + ':00+05:30').getTime();
+  return Number.isNaN(t) ? Date.now() : t;
+}
 
 function countdownParts(exam) {
   let ms = Math.max(0, examTime(exam) - Date.now());
@@ -213,6 +216,7 @@ function comingSoon(ic, name, stage, back) {
 }
 
 // ---------- Dialog (confirm / ask for a value) ----------
+let openModal = null; // closes the dialog that is open (used by the phone's Back button)
 // Returns true (confirm), the typed value (input), or null if cancelled.
 function ask({ title, message = '', input = null, okText = 'OK', cancelText = 'Cancel', danger = false }) {
   return new Promise(resolve => {
@@ -231,7 +235,8 @@ function ask({ title, message = '', input = null, okText = 'OK', cancelText = 'C
     document.body.appendChild(wrap);
     const inp = wrap.querySelector('#askInput');
     if (inp) setTimeout(() => { inp.focus(); inp.select(); }, 60);
-    const close = v => { wrap.remove(); resolve(v); };
+    const close = v => { wrap.remove(); openModal = null; resolve(v); };
+    openModal = () => close(null);
     wrap.addEventListener('click', e => {
       if (e.target === wrap) return close(null);
       const b = e.target.closest('[data-a]');
@@ -261,7 +266,8 @@ function dialogForm({ title, message = '', fields = [], buttons = [{ label: 'Sav
         <button class="btn ghost" data-v="">${esc(cancelText)}</button>
       </div></div>`;
     document.body.appendChild(wrap);
-    const close = v => { wrap.remove(); resolve(v); };
+    const close = v => { wrap.remove(); openModal = null; resolve(v); };
+    openModal = () => close(null);
     wrap.addEventListener('click', e => {
       if (e.target === wrap) return close(null);
       const b = e.target.closest('[data-v]');
@@ -293,6 +299,13 @@ function rerender() { return go(current, currentArg, { keepScroll: true }); }
 
 async function go(route, arg = null, opts = {}) {
   if (!views[route]) route = 'home';
+  if (openModal) openModal();
+  // Phone Back button support: remember each screen in browser history
+  if (!opts.keepScroll && !opts.fromHistory) {
+    const state = { route, arg };
+    if (!history.state || route === 'home') history.replaceState(state, '');
+    else if (history.state.route !== route || history.state.arg !== arg) history.pushState(state, '');
+  }
   current = route; currentArg = arg;
   const view = document.getElementById('view');
   try {
@@ -326,8 +339,8 @@ async function refreshCountdowns() {
 function bindExamForm(key) {
   document.getElementById('examForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const date = document.getElementById('exDate').value;
-    if (!date) return toast('Please choose a date', true);
+    const date = document.getElementById('exDate').value.slice(0, 16);
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(date)) return toast('Please choose a valid date and time', true);
     try {
       const ex = (await getExams())[key];
       await DB.setSetting('exam_' + key, { ...ex, date, official: document.getElementById('exOfficial').value === '1' });
@@ -348,7 +361,26 @@ document.getElementById('view').addEventListener('click', e => {
   const ed = e.target.closest('[data-edit-exam]');
   if (ed) { e.preventDefault(); go('editExam', ed.dataset.editExam); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ['home', 'nda', 'cet'].includes(current)) rerender(); });
+window.addEventListener('popstate', e => {
+  if (openModal) { openModal(); history.pushState(history.state || { route: current, arg: currentArg }, ''); return; }
+  const st = e.state || { route: 'home', arg: null };
+  go(st.route, st.arg, { fromHistory: true });
+});
+
+// When you come back to the app (e.g. next morning), refresh the date and today's screens
+let lastDay = todayKey();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const now = todayKey();
+  if (now !== lastDay) {
+    document.getElementById('todayLabel').textContent = prettyDate();
+    if (typeof plannerDate !== 'undefined' && plannerDate === lastDay) plannerDate = now;
+    if (typeof habitDate !== 'undefined' && habitDate === lastDay) habitDate = now;
+    lastDay = now;
+    return rerender();
+  }
+  if (['home', 'nda', 'cet'].includes(current)) rerender();
+});
 
 // ---------- Start ----------
 // Waits until every script (planner.js etc.) has loaded, then opens storage and shows Home
