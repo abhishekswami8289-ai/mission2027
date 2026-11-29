@@ -1,4 +1,4 @@
-/* MISSION 2027 — Stage 1: navigation, theme, dashboard */
+/* MISSION 2027 — core: navigation, theme, dashboard, countdown, dialogs (Stage 2) */
 
 // ---------- Date helpers (Asia/Kolkata) ----------
 const TZ = 'Asia/Kolkata';
@@ -44,7 +44,7 @@ function countdownParts(exam) {
   const days = Math.floor(ms / 864e5); ms -= days * 864e5;
   const hours = Math.floor(ms / 36e5); ms -= hours * 36e5;
   const mins = Math.floor(ms / 6e4);
-  return { days, hours, mins };
+  return { days, hours, mins, passed: examTime(exam) <= Date.now() };
 }
 
 function countdownCard(key, exam) {
@@ -60,6 +60,7 @@ function countdownCard(key, exam) {
       <div class="cd-unit"><b>${p.hours}</b><small>Hours</small></div>
       <div class="cd-unit"><b>${p.mins}</b><small>Min</small></div>
     </div>
+    ${p.passed ? `<p class="small" style="margin-top:8px;color:var(--warn)">This exam date has passed. Update it if needed.</p>` : ''}
     <p class="small" style="margin-top:8px">Exam: ${new Date(examTime(exam)).toLocaleString('en-IN', { timeZone: TZ, dateStyle: 'medium', timeStyle: 'short' })}
       · <a href="#" data-edit-exam="${key}" style="color:var(--accent2)">Edit date</a></p>
   </div>`;
@@ -82,7 +83,7 @@ async function computeStats() {
   const [tasks, revisions, lectures, syllabus, habitLogs, studyLogs] = await Promise.all(
     ['tasks', 'revisions', 'lectures', 'syllabus', 'habitLogs', 'studyLogs'].map(s => DB.getAll(s)));
 
-  const todayTasks = tasks.filter(t => t.date === today);
+  const todayTasks = tasks.filter(t => t.date === today && !t.carriedTo);
   const plannedMin = todayTasks.reduce((a, t) => a + (Number(t.plannedMin) || 0), 0);
   const doneTasks = todayTasks.filter(t => t.done).length;
 
@@ -138,7 +139,8 @@ const views = {
         <div style="flex:1">
           <h3>Daily task completion</h3>
           ${s.todayTasks ? `<div class="big">${s.doneTasks}/${s.todayTasks}</div><p class="small">tasks done</p>`
-                         : `<p class="empty">No tasks planned for today yet.</p>`}
+                         : `<p class="empty">No tasks planned for today yet.</p>
+                            <button class="btn ghost sm" data-go="planner" style="margin-top:8px">Open planner</button>`}
         </div>
       </div>
 
@@ -169,7 +171,6 @@ const views = {
       </div>`;
   },
 
-  planner: () => comingSoon('📅', 'Smart Daily Planner', 2),
   nda: () => comingSoon('⭐', 'NDA Section', 4),
   cet: () => comingSoon('🎓', 'MHT CET Section', 4),
   revision: () => comingSoon('🔁', 'Revision Tracker', 3),
@@ -203,6 +204,7 @@ const views = {
             <option value="0" ${!ex.official ? 'selected' : ''}>Estimated</option>
             <option value="1" ${ex.official ? 'selected' : ''}>Officially confirmed</option>
           </select>
+          <p class="small" style="margin-top:8px">Choose "Officially confirmed" only after checking the official notice (UPSC for NDA, State CET Cell for MHT CET).</p>
           <div class="row">
             <button type="submit" class="btn">Save</button>
             <button type="button" class="btn ghost" data-go="home">Cancel</button>
@@ -218,11 +220,46 @@ function comingSoon(ic, name, stage, back) {
     ${back ? `<div class="row" style="justify-content:center"><button class="btn ghost" data-go="more">Back</button></div>` : ''}</div>`;
 }
 
+// ---------- Dialog (confirm / ask for a value) ----------
+// Returns true (confirm), the typed value (input), or null if cancelled.
+function ask({ title, message = '', input = null, okText = 'OK', cancelText = 'Cancel', danger = false }) {
+  return new Promise(resolve => {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-wrap';
+    wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+      <h3>${esc(title)}</h3>
+      ${message ? `<p class="small" style="margin-top:6px">${esc(message)}</p>` : ''}
+      ${input ? `<input id="askInput" type="${input.type || 'text'}" value="${esc(input.value ?? '')}"
+         ${input.min != null ? `min="${input.min}"` : ''} ${input.max != null ? `max="${input.max}"` : ''}
+         inputmode="${input.type === 'number' ? 'numeric' : 'text'}" style="margin-top:12px">` : ''}
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn ghost" data-a="0">${esc(cancelText)}</button>
+        <button class="btn ${danger ? 'danger' : ''}" data-a="1">${esc(okText)}</button>
+      </div></div>`;
+    document.body.appendChild(wrap);
+    const inp = wrap.querySelector('#askInput');
+    if (inp) setTimeout(() => { inp.focus(); inp.select(); }, 60);
+    const close = v => { wrap.remove(); resolve(v); };
+    wrap.addEventListener('click', e => {
+      if (e.target === wrap) return close(null);
+      const b = e.target.closest('[data-a]');
+      if (!b) return;
+      close(b.dataset.a === '1' ? (inp ? inp.value : true) : null);
+    });
+    if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') close(inp.value); });
+  });
+}
+
 // ---------- Router ----------
-const NAV_PARENT = { lectures: 'more', syllabus: 'more', formulas: 'more', habits: 'more', analytics: 'more', settings: 'more', editExam: 'home' };
+const NAV_PARENT = { lectures: 'more', syllabus: 'more', formulas: 'more', habits: 'more', analytics: 'more', settings: 'more',
+  editExam: 'home', taskForm: 'planner', weekReport: 'planner' };
+// Modules register a function here that attaches their buttons after the screen is drawn
+const binders = {};
 let current = 'home', currentArg = null, timer = null;
 
-async function go(route, arg = null) {
+function rerender() { return go(current, currentArg, { keepScroll: true }); }
+
+async function go(route, arg = null, opts = {}) {
   if (!views[route]) route = 'home';
   current = route; currentArg = arg;
   const view = document.getElementById('view');
@@ -233,12 +270,12 @@ async function go(route, arg = null) {
     view.innerHTML = `<div class="card"><h3>Something went wrong</h3><p class="small">${esc(e.message)}</p></div>`;
     toast('Could not load this screen', true);
   }
-  view.style.animation = 'none'; void view.offsetWidth; view.style.animation = '';
+  if (!opts.keepScroll) { view.style.animation = 'none'; void view.offsetWidth; view.style.animation = ''; window.scrollTo(0, 0); }
   const navKey = NAV_PARENT[route] || route;
   document.querySelectorAll('#bottomnav button').forEach(b => b.classList.toggle('active', b.dataset.route === navKey));
-  window.scrollTo(0, 0);
 
   if (route === 'editExam') bindExamForm(arg);
+  if (binders[route]) { try { binders[route](arg); } catch (e) { console.error(e); toast('Screen error: ' + e.message, true); } }
   clearInterval(timer);
   if (route === 'home') timer = setInterval(refreshCountdowns, 30000);
 }
@@ -282,10 +319,13 @@ document.getElementById('view').addEventListener('click', e => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && current === 'home') go('home'); });
 
 // ---------- Start ----------
-document.getElementById('todayLabel').textContent = prettyDate();
-DB.open().then(() => go('home')).catch(err => {
-  document.getElementById('view').innerHTML =
-    `<div class="card"><h3>Storage unavailable</h3><p class="small">${esc(err.message)} Try Chrome, and don't use Incognito.</p></div>`;
+// Waits until every script (planner.js etc.) has loaded, then opens storage and shows Home
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('todayLabel').textContent = prettyDate();
+  DB.open().then(() => go('home')).catch(err => {
+    document.getElementById('view').innerHTML =
+      `<div class="card"><h3>Storage unavailable</h3><p class="small">${esc(err.message)} Try Chrome, and don't use Incognito.</p></div>`;
+  });
 });
 
 if ('serviceWorker' in navigator) {
