@@ -173,7 +173,6 @@ const views = {
 
   nda: () => comingSoon('⭐', 'NDA Section', 4),
   cet: () => comingSoon('🎓', 'MHT CET Section', 4),
-  revision: () => comingSoon('🔁', 'Revision Tracker', 3),
 
   more() {
     const items = [
@@ -184,7 +183,6 @@ const views = {
       ${items.map(([r, ic, n]) => `<button class="menu-item" data-go="${r}"><span class="ic">${ic}</span>${n}</button>`).join('')}
     </div>`;
   },
-  lectures: () => comingSoon('🎬', 'Lecture Tracker', 3, true),
   syllabus: () => comingSoon('📚', 'Syllabus Tracker', 4, true),
   formulas: () => comingSoon('∑', 'Formula Vault', 4, true),
   habits: () => comingSoon('✅', 'Consistency Tracker', 5, true),
@@ -250,9 +248,48 @@ function ask({ title, message = '', input = null, okText = 'OK', cancelText = 'C
   });
 }
 
+// Dialog with several inputs and/or several choice buttons.
+// fields: [{id,label,type,value,min,max,placeholder}]  buttons: [{label,value,cls}]
+// validate(values) may return an error message. Resolves {action, values} or null if cancelled.
+function dialogForm({ title, message = '', fields = [], buttons = [{ label: 'Save', value: 'ok' }], cancelText = 'Cancel', validate = null }) {
+  return new Promise(resolve => {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-wrap';
+    wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+      <h3>${esc(title)}</h3>
+      ${message ? `<p class="small" style="margin-top:6px">${esc(message)}</p>` : ''}
+      ${fields.map(f => `<label for="df_${f.id}">${esc(f.label)}</label>
+        <input id="df_${f.id}" type="${f.type || 'text'}" value="${esc(f.value ?? '')}" placeholder="${esc(f.placeholder || '')}"
+          ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} ${f.type === 'number' ? 'inputmode="numeric"' : ''}>`).join('')}
+      <p class="form-error" id="dfError"></p>
+      <div class="dlg-btns">
+        ${buttons.map(b => `<button class="btn ${b.cls || ''}" data-v="${esc(b.value)}">${esc(b.label)}</button>`).join('')}
+        <button class="btn ghost" data-v="">${esc(cancelText)}</button>
+      </div></div>`;
+    document.body.appendChild(wrap);
+    const close = v => { wrap.remove(); resolve(v); };
+    wrap.addEventListener('click', e => {
+      if (e.target === wrap) return close(null);
+      const b = e.target.closest('[data-v]');
+      if (!b) return;
+      if (!b.dataset.v) return close(null);
+      const values = {};
+      fields.forEach(f => {
+        const raw = wrap.querySelector('#df_' + f.id).value.trim();
+        values[f.id] = f.type === 'number' ? (raw === '' ? null : Number(raw)) : raw;
+      });
+      const msg = validate && validate(values, b.dataset.v);
+      if (msg) { wrap.querySelector('#dfError').textContent = msg; return; }
+      close({ action: b.dataset.v, values });
+    });
+  });
+}
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00+05:30') - new Date(a + 'T12:00:00+05:30')) / 864e5);
+
 // ---------- Router ----------
 const NAV_PARENT = { lectures: 'more', syllabus: 'more', formulas: 'more', habits: 'more', analytics: 'more', settings: 'more',
-  editExam: 'home', taskForm: 'planner', weekReport: 'planner' };
+  editExam: 'home', taskForm: 'planner', weekReport: 'planner',
+  revTopic: 'revision', revForm: 'revision', lecForm: 'more' };
 // Modules register a function here that attaches their buttons after the screen is drawn
 const binders = {};
 let current = 'home', currentArg = null, timer = null;

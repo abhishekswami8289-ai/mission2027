@@ -144,3 +144,36 @@ input[type=date]{color-scheme:dark}
 .pvsa-day small{font-size:9px}
 .subj-row{margin-bottom:10px}
 .subj-top{display:flex;justify-content:space-between;font-size:13px}
+
+/* ===== Stage 3: revision & lectures ===== */
+.dlg-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:flex-end}
+.dlg-btns .btn{flex:1 1 auto}
+.stat-row{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--card);border:1px solid #23364f;border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:11px;color:var(--muted)}
+.stat.red b{color:var(--danger)} .stat.green b{color:var(--accent)}
+.item{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid #23364f;border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
+.item.overdue{border-color:rgba(255,107,122,.5);background:linear-gradient(135deg,#2c1d27,#1B2A3D)}
+.item.today{border-color:rgba(39,213,189,.5)}
+.item-body{flex:1;min-width:0}
+.item-title{font-weight:700;font-size:15px;word-wrap:break-word}
+.item-meta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.late{color:var(--danger);font-weight:700}
+.warn-badge{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,200,87,.18);color:var(--warn)}
+.search{margin-bottom:12px}
+.tl{list-style:none}
+.tl li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #23364f;align-items:center}
+.tl li:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:50%;background:#3a5272;flex-shrink:0}
+.dot.done{background:var(--accent)} .dot.over{background:var(--danger)} .dot.today{background:var(--accent2)}
+.lec-batch{font-size:15px;font-weight:800;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.lec{background:var(--card);border:1px solid #23364f;border-radius:14px;padding:12px;margin-bottom:8px}
+.lec-top{display:flex;gap:10px;align-items:flex-start}
+.lec-nums{font-size:13px;margin-top:4px}
+.lec-nums b{color:var(--accent)}
+.plus{background:var(--accent);color:#06201c;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;cursor:pointer}
+.plus:disabled{background:#2a3f5c;color:var(--muted)}
+.inline{display:flex;gap:8px;align-items:center;margin-top:10px}
+.inline input{flex:1}
+.ontrack{color:var(--accent)} .offtrack{color:var(--danger)}
